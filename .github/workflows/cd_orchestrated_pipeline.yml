@@ -31,6 +31,7 @@ jobs:
       - name: Execute orchestrated pipeline
         run: |
           mkdir -p logs
+          export PYTHONPATH=.
           python src/orchestrator.py
       - name: Upload execution artifacts
         uses: actions/upload-artifact@v4
