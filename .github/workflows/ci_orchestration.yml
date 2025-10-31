@@ -1,0 +1,28 @@
+name: CI - Pipeline Orchestration Tests
+on: [push, pull_request]
+
+jobs:
+  test-orchestration:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.8, 3.9]
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install pytest pytest-mock
+    - name: Test orchestration components
+      run: |
+        python -m pytest tests/test_orchestration.py -q
+    - name: Validate pipeline configuration
+      run: |
+        python scripts/validate_config.py
+    - name: Dry-run pipeline
+      run: |
+        python -c "from src.orchestrator import PipelineOrchestrator; PipelineOrchestrator('config/pipeline_config.yaml')"
